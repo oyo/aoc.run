@@ -1,7 +1,7 @@
 import { addEvents, N, Viewable } from '@/aoc/ui'
-import { dropIn } from 'drop.that'
+import { dropIn, valid as DropValid, fromBuffer, toText } from 'drop.that'
 import './style.css'
-import Config from '@/aoc/config'
+import config from '@/aoc/config'
 
 export class VisualViewSingle extends Viewable {
   constructor() {
@@ -16,24 +16,25 @@ export class VisualViewSingle extends Viewable {
   }
 
   async show(year, day) {
-    const context = location.host === 'localhost:4000' ? '../..' : `${Config.BASE_UI}/src`
+    const context = location.host === 'localhost:4000' ? '../..' : `${config.BASE_UI}/src`
     const path = `${context}/${year}/${String(day).padStart(2, '0')}`
     const { valid } = await import(/* @vite-ignore */ `${path}/puzzle.js`)
     const { visual, stop } = await import(/* @vite-ignore */ `${path}/visual.js`)
+    const render = async (input) => {
+      this.clear()
+        .appendTo(document.body)
+        .append(await visual(input))
+        .append(this.closeButton)
+    }
     this.stop = stop
-    this.clear()
-      .appendTo(document.body)
-      .append(
-        await visual(
-          await dropIn({
-            placeholderText: `paste input from\n\nhttps://adventofcode.com/${year}/day/${day}/input`,
-            url: `${config.BASE_API}/${year}/day/${day}/input`,
-            valid,
-            autoStart: true,
-          }),
-        ),
-      )
-      .append(this.closeButton)
+    await dropIn({
+      placeholderText: `paste input from\n\nhttps://adventofcode.com/${year}/day/${day}/input`,
+      url: `${config.BASE_API}/${year}/day/${day}/input`,
+      valid: async (v) => (await DropValid.isText(v)) && valid(await toText(await fromBuffer(v))),
+      autoStart: true,
+    })
+      .then(toText)
+      .then(render.bind(this))
     return this
   }
 }
