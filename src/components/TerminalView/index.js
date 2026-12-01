@@ -5,7 +5,8 @@ import { submitAnswer } from '../../aoc/util.js'
 import { run, test } from '../../aoc/utilBrowser.js'
 import { WaitCommand } from './WaitCommand.js'
 import { VisualView } from '../Visualization/index.js'
-import meta from '@/data/meta.json' assert { type: 'json' }
+import meta from '@/data/meta.json'
+import config from '../../aoc/config.js'
 
 const USAGE = `available:
 
@@ -59,7 +60,7 @@ export class TerminalView extends Viewable {
   }
 
   async check() {
-    const inp = await (await fetch(`/aoc/${2015}/day/${1}/input`)).text()
+    const inp = await (await fetch(`${config.BASE_API}/${2015}/day/${1}/input`)).text()
     this.print(inp)
     this.print(
       /^[()]+$/.exec(inp)
@@ -72,10 +73,8 @@ export class TerminalView extends Viewable {
 
   async input(year, day) {
     if (
-      !year ||
-      day < 1 ||
-      !Object.keys(Config.PUZZLES).includes(year) ||
-      day > Object.keys(Config.PUZZLES)[year]
+      (year && !Object.keys(meta.puzzle).includes(sy)) ||
+      (day && !meta.puzzle[sy].includes(day))
     ) {
       this.print(
         `input <year> <day>\n\navailable:\n${Object.keys(Config.PUZZLES)
@@ -119,7 +118,7 @@ export class TerminalView extends Viewable {
       (day && !meta.puzzle[sy].includes(day))
     ) {
       this.print(
-        `test <year> [<day>]\n\navailable:\n${Object.keys(meta.visual)
+        `test <year> [<day>]\n\navailable:\n${Object.keys(meta.puzzle)
           .sort((a, b) => a - b)
           .map((y) => `  ${y}`)
           .join('\n')}`,
@@ -147,7 +146,7 @@ export class TerminalView extends Viewable {
       (day && !meta.puzzle[sy].includes(day))
     ) {
       this.print(
-        `run <year> [<day>]\n\navailable:\n${Object.keys(meta.visual)
+        `run <year> [<day>]\n\navailable:\n${Object.keys(meta.puzzle)
           .sort((a, b) => a - b)
           .map((y) => `  ${y}`)
           .join('\n')}`,
@@ -205,6 +204,7 @@ export class TerminalView extends Viewable {
           await this.test(...tok.slice(1).map((n) => Number(n)))
           break
         case 'run':
+        case 'solve':
           await this.solve(...tok.slice(1).map((n) => Number(n)))
           break
         case 'viz':

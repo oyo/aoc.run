@@ -34,7 +34,7 @@ export const P = {
     let x = 500 - P.X0
     let y = 0
     let fall = true
-    for (; fall && y <= b.length; ) {
+    for (; fall && y <= b.length;) {
       if (b[y + 1][x] === '.') {
         y++
       } else if (b[y + 1][x - 1] === '.') {

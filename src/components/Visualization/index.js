@@ -19,7 +19,7 @@ export class VisualViewSingle extends Viewable {
     const context = location.host === 'localhost:4000' ? '../..' : `${Config.BASE_UI}/src`
     const path = `${context}/${year}/${String(day).padStart(2, '0')}`
     const { valid } = await import(`${path}/puzzle.js`)
-    const { visual, stop } = await import(`${path}/visual.js`)
+    const { visual, stop } = await import(/* @vite-ignore */ `${path}/visual.js`)
     this.stop = stop
     this.clear()
       .appendTo(document.body)
@@ -27,7 +27,7 @@ export class VisualViewSingle extends Viewable {
         await visual(
           await dropIn({
             placeholderText: `paste input from\n\nhttps://adventofcode.com/${year}/day/${day}/input`,
-            apiIn: `/aoc/${year}/day/${day}/input`,
+            url: `${config.BASE_API}/${year}/day/${day}/input`,
             valid,
             autoStart: true,
           }),

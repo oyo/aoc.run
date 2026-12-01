@@ -16,7 +16,7 @@ vp test
 # run one of the puzzles with automated input download
 vp run solve 2025 1
 # start the development server
-vp dev
+vp run dev
 # press o + enter or
 open http://localhost:4000/aoc.run/
 ```

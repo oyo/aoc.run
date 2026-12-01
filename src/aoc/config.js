@@ -1,7 +1,7 @@
 export default {
   PORT: 4000,
   BASE_AOC: 'https://adventofcode.com',
-  BASE_API: 'http://localhost:4000/aoc',
+  BASE_API: 'http://localhost:4000/aoc.run',
   BASE_UI: '/aoc.run',
   PUZZLES: {
     2015: 25,
@@ -15,5 +15,6 @@ export default {
     2023: 25,
     2024: 25,
     2025: 12,
+    2026: 12,
   },
 }

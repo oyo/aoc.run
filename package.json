@@ -1,6 +1,6 @@
 {
   "name": "aoc.run",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "description": "A framework to solve, run and visualize Advent of Code puzzles in JavaScript",
   "keywords": [
     "advent of code",
@@ -26,12 +26,12 @@
     "source": "cp -R ./src ./dist/"
   },
   "dependencies": {
-    "drop.that": "^0.0.7"
+    "drop.that": "^0.1.1"
   },
   "devDependencies": {
-    "glob": "^13.0.6",
+    "glob": "^13.0.7",
     "typescript": "~6.0.3",
-    "vite": "npm:@voidzero-dev/vite-plus-core@^0.1.24",
+    "vite": "catalog:",
     "vite-plus": "catalog:"
   },
   "packageManager": "pnpm@11.5.1"
