@@ -1,7 +1,11 @@
 export const valid = (T) => /^(\d+\n?)+$/.test(T)
 
 export const run = (T, o) =>
-  Object.entries(T.split('\n').reduce((a, c) => ((a[c] = (a[c] ?? 0) + 1), a), {}))
+  Object.entries(
+    T.trim()
+      .split('\n')
+      .reduce((a, c) => ((a[c] = (a[c] ?? 0) + 1), a), {}),
+  )
     .sort((a, b) => o * (a[1] - b[1]))
     .slice(0, 3)
     .map((a) => Number(a[0]))

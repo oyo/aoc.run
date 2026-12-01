@@ -52,6 +52,10 @@ const answer = (m) => `${color(11)}${m}${R}`
 const solve = async (year, day, submit) => {
   if (day) {
     const r = await run(year, day)
+    if (!r) {
+      console.log(`${year}-${String(day).padStart(2, 0)}   -`)
+      return
+    }
     console.log(`${year}-${String(day).padStart(2, 0)} ${print(r.part1)} ${print(r.part2)}`)
     if (submit > 0) {
       const value = submit === 2 ? r.part2.run.result : r.part1.run.result

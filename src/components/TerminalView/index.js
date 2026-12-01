@@ -1,5 +1,4 @@
 import './style.css'
-import Config from '../../aoc/config.js'
 import { Viewable, N, addEvents, clear } from '../../aoc/ui.js'
 import { submitAnswer } from '../../aoc/util.js'
 import { run, test } from '../../aoc/utilBrowser.js'
@@ -15,7 +14,7 @@ const USAGE = `available:
   check
   input
   test
-  run
+  solve
   viz
 
 `
@@ -71,21 +70,27 @@ export class TerminalView extends Viewable {
     )
   }
 
-  async input(year, day) {
+  available(year, day, cmd) {
+    const sy = String(year)
     if (
-      (year && !Object.keys(meta.puzzle).includes(sy)) ||
+      !year ||
+      !Object.keys(meta.puzzle).includes(sy) ||
       (day && !meta.puzzle[sy].includes(day))
     ) {
       this.print(
-        `input <year> <day>\n\navailable:\n${Object.keys(Config.PUZZLES)
+        `${cmd} <year> [<day>]\n\navailable:\n${Object.keys(meta.puzzle)
           .sort((a, b) => a - b)
-          .map((y) => `  ${y} 1-${Config.PUZZLES[y]}`)
-          .flat()
+          .map((y) => `  ${y}`)
           .join('\n')}`,
       )
-      return
+      return false
     }
-    const inp = await (await fetch(`/aoc/${year}/day/${day}/input`)).text()
+    return true
+  }
+
+  async input(year, day) {
+    if (!this.available(year, day, 'input')) return
+    const inp = await (await fetch(`${config.BASE_API}/${year}/day/${day}/input`)).text()
     this.print(inp)
   }
 
@@ -112,19 +117,7 @@ export class TerminalView extends Viewable {
   }
 
   async test(year, day) {
-    const sy = String(year)
-    if (
-      (year && !Object.keys(meta.puzzle).includes(sy)) ||
-      (day && !meta.puzzle[sy].includes(day))
-    ) {
-      this.print(
-        `test <year> [<day>]\n\navailable:\n${Object.keys(meta.puzzle)
-          .sort((a, b) => a - b)
-          .map((y) => `  ${y}`)
-          .join('\n')}`,
-      )
-      return
-    }
+    if (!this.available(year, day, 'test')) return
     if (day) {
       const r = await test(year, day)
       const tst = (v) =>
@@ -140,19 +133,7 @@ export class TerminalView extends Viewable {
   }
 
   async solve(year, day, submit) {
-    const sy = String(year)
-    if (
-      (year && !Object.keys(meta.puzzle).includes(sy)) ||
-      (day && !meta.puzzle[sy].includes(day))
-    ) {
-      this.print(
-        `run <year> [<day>]\n\navailable:\n${Object.keys(meta.puzzle)
-          .sort((a, b) => a - b)
-          .map((y) => `  ${y}`)
-          .join('\n')}`,
-      )
-      return
-    }
+    if (!this.available(year, day, 'solve')) return
     if (day) {
       const r = await run(year, day)
       const tc = (t) =>

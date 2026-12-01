@@ -18,7 +18,7 @@ export class VisualViewSingle extends Viewable {
   async show(year, day) {
     const context = location.host === 'localhost:4000' ? '../..' : `${Config.BASE_UI}/src`
     const path = `${context}/${year}/${String(day).padStart(2, '0')}`
-    const { valid } = await import(`${path}/puzzle.js`)
+    const { valid } = await import(/* @vite-ignore */ `${path}/puzzle.js`)
     const { visual, stop } = await import(/* @vite-ignore */ `${path}/visual.js`)
     this.stop = stop
     this.clear()

@@ -61,8 +61,10 @@ export const getPath = ({ year, day }) => `${year}/${String(day).padStart(2, 0)}
 const downloadInput = async (aocdate) => {
   try {
     const url = `${getURL(aocdate)}/input`
+    console.log(url)
     const response = await fetch(url)
     const input = await response.text()
+    console.log(input)
     return input
   } catch (e) {
     return `ERROR: ${String(e)}`
@@ -110,15 +112,15 @@ const getInput = async (aocdate) => {
   const path = `public/data/${getPath(aocdate)}`
   const filename = `${path}/input`
   try {
-    fs.existsSync(filename)
-    const data = await getString(fs.createReadStream(filename))
-    return data
-  } catch (err) {
+    return await getString(fs.createReadStream(filename))
+  } catch {
     const data = await downloadInput(aocdate)
-    await fs.promises.mkdir(path, { recursive: true })
-    fs.writeFile(filename, data, 'utf8', (err) => {
-      if (err) console.log(err)
-    })
+    if (!data.startsWith('ERROR: ')) {
+      await fs.promises.mkdir(path, { recursive: true })
+      fs.writeFile(filename, data, 'utf8', (err) => {
+        if (err) console.log(err)
+      })
+    }
     return data
   }
 }
@@ -141,10 +143,13 @@ const solve = async (aocdate, part, doSubmit) => {
 
 export const run = async (year, day) => {
   const dayp = String(day).padStart(2, 0)
-  const { part1, part2 } = await import(`../${year}/${dayp}/puzzle.js`)
-  const t = (await import(`../${year}/${dayp}/testdata.js`)).default
-  const input = await getInput({ year, day })
-  return await execAll(year, day, part1, part2, t, input)
+  try {
+    const { part1, part2 } = await import(`../${year}/${dayp}/puzzle.js`)
+    const t = (await import(`../${year}/${dayp}/testdata.js`)).default
+    const input = await getInput({ year, day })
+    if (!(part1 && part2 && t && input)) return
+    return await execAll(year, day, part1, part2, t, input)
+  } catch {}
 }
 
 export const test = async (year, day) => {

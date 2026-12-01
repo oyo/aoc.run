@@ -47,7 +47,7 @@ curl https://adventofcode.com/2015/day/1/input --cookie $AOC_COOKIE
 
 # now start the development server and get the input through local proxy
 vp dev
-open http://localhost:4000/aoc/2015/day/2/input
+open http://localhost:4000/aoc.run/2015/day/2/input
 ```
 
 ### Caveats
