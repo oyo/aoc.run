@@ -1,4 +1,4 @@
-export const valid = (T) => /.*/.test(T)
+export const valid = (T) => /^(\d+\n?)+$/.test(T)
 
 export const run = (T, o) =>
   Object.entries(T.split('\n').reduce((a, c) => ((a[c] = (a[c] ?? 0) + 1), a), {}))
