@@ -10,7 +10,7 @@ export const getInput = async ({ year, day }) => {
     if (input.startsWith('<!doctype html>')) throw new Error('not ok')
     return input
   } catch {
-    return await (await fetch(`${Config.BASE_API}/${year}/day/${day}/input`)).text()
+    return await (await fetch(`${config.BASE_API}/${year}/day/${day}/input`)).text()
   }
 }
 
@@ -32,7 +32,7 @@ export const run = async (year, day) => {
 }
 
 export const test = async (year, day) => {
-  const context = location.host === 'localhost:4000' ? '..' : `${Config.BASE_UI}/src`
+  const context = location.host === 'localhost:4000' ? '..' : `${config.BASE_UI}/src`
   const dayp = String(day).padStart(2, 0)
   const { part1, part2 } = await import(/* @vite-ignore */ `${context}/${year}/${dayp}/puzzle.js`)
 
