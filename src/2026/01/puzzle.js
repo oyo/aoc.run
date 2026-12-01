@@ -1,16 +1,12 @@
 export const valid = (T) => /.*/.test(T)
 
-const prep = (T) =>
-  T.trim()
-    .split('\n')
-    .map((l) => l.split(',').map(Number))
+export const run = (T, o) =>
+  Object.entries(T.split('\n').reduce((a, c) => ((a[c] = (a[c] ?? 0) + 1), a), {}))
+    .sort((a, b) => o * (a[1] - b[1]))
+    .slice(0, 3)
+    .map((a) => Number(a[0]))
+    .reduce((a, c) => a * c, 1)
 
-export const part1 = (T) => {
-  return prep(T).length
-}
+export const part1 = (T) => run(T, -1)
 
-export const part2 = (T) => {
-  return T.split(/[,\n]/)
-    .map(Number)
-    .reduce((a, c) => a + c, 0)
-}
+export const part2 = (T) => run(T, 1)
