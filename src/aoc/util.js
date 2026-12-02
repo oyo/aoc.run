@@ -61,10 +61,8 @@ export const getPath = ({ year, day }) => `${year}/${String(day).padStart(2, 0)}
 const downloadInput = async (aocdate) => {
   try {
     const url = `${getURL(aocdate)}/input`
-    console.log(url)
     const response = await fetch(url)
     const input = await response.text()
-    console.log(input)
     return input
   } catch (e) {
     return `ERROR: ${String(e)}`

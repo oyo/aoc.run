@@ -1,6 +1,6 @@
 export const valid = (T) => /^(\d+\n?)+$/.test(T)
 
-export const run = (T, o) =>
+const run = (T, o) =>
   Object.entries(
     T.trim()
       .split('\n')
