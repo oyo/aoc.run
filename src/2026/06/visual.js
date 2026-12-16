@@ -1,5 +1,5 @@
-import { GraphView } from '../../components/GraphView'
-import { prep } from './puzzle'
+import { GraphView } from '../../components/GraphView/index.js'
+import { prep } from './puzzle.js'
 
 const toGraph = (data) => ({
   nodes: Object.keys(data).map((n) => ({
