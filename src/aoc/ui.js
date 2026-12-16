@@ -1,4 +1,8 @@
-const domItem = (p) => (p instanceof HTMLElement || p instanceof SVGElement ? p : p.view)
+const nameMap = {
+  svg: 'http://www.w3.org/2000/svg',
+}
+
+const domItem = (p) => (p.hasOwnProperty('view') ? p.view : p)
 
 export const isJSON = (o) => {
   try {
@@ -8,22 +12,37 @@ export const isJSON = (o) => {
   }
 }
 
-export const json = (o) => JSON.stringify(o, null, 2)
+export const json = (o) => {
+  try {
+    return JSON.stringify(o, null, 2)
+  } catch (e) {
+    return e
+  }
+}
 
 export const append = (n, c) => {
   for (let cn of Array.isArray(c) ? c : [c]) {
+    const tc = typeof cn
     try {
-      let m = domItem(cn)
-      if (m) {
-        n.appendChild(m)
-        continue
+      switch (tc) {
+        case 'number':
+        case 'string':
+        case 'boolean':
+          n.appendChild(document.createTextNode(cn))
+          break
+        default:
+          let m = domItem(cn)
+          if (m) {
+            n.appendChild(m)
+            continue
+          }
+          m = String(cn)
+          if (m !== '[object Object]') {
+            n.appendChild(document.createTextNode(m))
+            continue
+          }
+          throw {}
       }
-      m = String(cn)
-      if (m !== '[object Object]') {
-        n.appendChild(document.createTextNode(m))
-        continue
-      }
-      throw e
     } catch {
       const pre = document.createElement('pre')
       pre.appendChild(document.createTextNode(json(cn) ?? String(cn)))
@@ -34,13 +53,18 @@ export const append = (n, c) => {
 }
 
 export const N = (tag, c, att) => {
-  const n = document.createElement(tag)
+  let n = undefined
+  if (tag.includes(':')) {
+    const [ns, t] = tag.split(':')
+    n = document.createElementNS(nameMap[ns], t)
+  } else n = document.createElement(tag)
   if (att) for (let a of Object.keys(att)) n.setAttribute(a, att[a])
-  if (typeof c === 'undefined' || c === null || c === false) return n
+  if (typeof c === 'undefined' || c === null) return n
   return append(n, c)
 }
 
 export const remove = (n) => {
+  if (!n.parentElement) return
   try {
     n.parentElement.removeChild(n)
   } catch {
@@ -60,17 +84,24 @@ export const addEvents = (node, evts) => {
   return node
 }
 
-export function debounce(func, timeout = 250) {
-  let timer
+export const debounce = (callback) => {
+  let timeoutTimer
+
   return (...args) => {
-    clearTimeout(timer)
-    timer = setTimeout(() => func.apply(this, args), timeout)
+    clearTimeout(timeoutTimer)
+    timeoutTimer = setTimeout(() => {
+      callback(...args)
+    }, delay)
   }
 }
 
-export /*abstract*/ class Viewable {
-  constructor(view) {
-    this.view = typeof view === 'string' ? document.querySelector(view) : view
+export class Viewable {
+  view = N('pre')
+
+  static from(view) {
+    const element = new (class extends Viewable {})()
+    element.view = typeof view === 'string' ? document.querySelector(view) : view
+    return element
   }
 
   getView() {
@@ -82,8 +113,8 @@ export /*abstract*/ class Viewable {
     return this
   }
 
-  append(p) {
-    append(this.getView(), p)
+  append(n) {
+    append(this.getView(), n)
     return this
   }
 
@@ -92,53 +123,8 @@ export /*abstract*/ class Viewable {
     return this
   }
 
-  remove() {
-    remove(this.getView())
-  }
-}
-
-export class Div extends Viewable {
-  constructor(c, a) {
-    super(N('div', c, a))
-  }
-}
-export class Span extends Viewable {
-  constructor(c, a) {
-    super(N('span', c, a))
-  }
-}
-export class P extends Viewable {
-  constructor(c, a) {
-    super(N('p', c, a))
-  }
-}
-export class A extends Viewable {
-  constructor(c, a) {
-    super(N('a', c, a))
-  }
-}
-export class H1 extends Viewable {
-  constructor(c, a) {
-    super(N('h1', c, a))
-  }
-}
-export class Ul extends Viewable {
-  constructor(c, a) {
-    super(N('ul', c, a))
-  }
-}
-export class Li extends Viewable {
-  constructor(c, a) {
-    super(N('li', c, a))
-  }
-}
-export class Pre extends Viewable {
-  constructor(c, a) {
-    super(N('pre', c, a))
-  }
-}
-export class Button extends Viewable {
-  constructor(c, a) {
-    super(N('button', c, a))
+  remove(child) {
+    if (child) remove(domItem(child))
+    else remove(this.getView())
   }
 }
