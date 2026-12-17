@@ -201,8 +201,8 @@ importers:
         specifier: ^7.9.2
         version: 7.9.2
       drop.that:
-        specifier: ^0.1.2
-        version: 0.1.2
+        specifier: ^0.1.3
+        version: 0.1.3
       graphology:
         specifier: ^0.26.0
         version: 0.26.0(graphology-types@0.24.8)
@@ -962,8 +962,8 @@ packages:
   dom-accessibility-api@0.5.16:
     resolution: {integrity: sha512-X7BJ2yElsnOJ30pZF4uIIDfBEVgF4XEBxL9Bxhy6dnrm5hkzqmsWHGTiHqRiITNhMyFLyAiWndIJP7Z1NTteDg==}
 
-  drop.that@0.1.2:
-    resolution: {integrity: sha512-uUfhG7KpcejtC9G2zYolnGNe7fdyMx1WyxHHHn5EQ8GBShRdbzgMWHcqokdxXZtOA4xjh/JYLPc7I0Ko/FcxZw==}
+  drop.that@0.1.3:
+    resolution: {integrity: sha512-p1QrNbejtaSfVZx0gF7GGR7Up04TOyWbQWyvy44JnMU34OOI4RLxFWWCHkxd70oCnSLgrUzfK01kwU9hI5lnKQ==}
 
   es-module-lexer@2.3.2:
     resolution: {integrity: sha512-poHGpORABojJJucnV9KbOavETW8lBVnphkW77ER5/BQ5Fz7oXSoCNek7IH3vR5nRjdsEz926ibFYX8KtLQmdyw==}
@@ -1892,7 +1892,7 @@ snapshots:
 
   dom-accessibility-api@0.5.16: {}
 
-  drop.that@0.1.2:
+  drop.that@0.1.3:
     dependencies:
       '@file-type/xml': 1.2.0
       file-type: 22.3.0
