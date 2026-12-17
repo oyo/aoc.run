@@ -3,9 +3,10 @@ import { Viewable, N, addEvents, clear } from '../../aoc/ui.js'
 import { submitAnswer } from '../../aoc/util.js'
 import { run, test } from '../../aoc/utilBrowser.js'
 import { WaitCommand } from './WaitCommand.js'
-import { VisualView } from '../Visualization/index.js'
-import meta from '@/data/meta.json'
+import { VisualView } from '../VisualView/index.js'
 import config from '../../aoc/config.js'
+import { puzzle } from '../../puzzle/index.js'
+import { visual } from '../../puzzle/visual.js'
 
 const USAGE = `available:
 
@@ -22,6 +23,7 @@ const USAGE = `available:
 export class TerminalView extends Viewable {
   constructor() {
     super()
+    this.visual = new VisualView()
     this.history = []
     this.histPtr = 0
     this.view = N(
@@ -71,14 +73,9 @@ export class TerminalView extends Viewable {
   }
 
   available(year, day, cmd) {
-    const sy = String(year)
-    if (
-      !year ||
-      !Object.keys(meta.puzzle).includes(sy) ||
-      (day && !meta.puzzle[sy].includes(day))
-    ) {
+    if (!puzzle[year] || (day && !puzzle[year][day])) {
       this.print(
-        `${cmd} <year> [<day>]\n\navailable:\n${Object.keys(meta.puzzle)
+        `${cmd} <year> [<day>]\n\navailable:\n${Object.keys(puzzle)
           .sort((a, b) => a - b)
           .map((y) => `  ${y}`)
           .join('\n')}`,
@@ -95,69 +92,66 @@ export class TerminalView extends Viewable {
   }
 
   async viz(year, day) {
-    const sy = String(year)
-    if (!year || !day || !Object.keys(meta.visual).includes(sy) || !meta.visual[sy].includes(day)) {
-      this.print(
-        `viz <year> <day>\n\navailable:\n${Object.keys(meta.visual)
-          .sort((a, b) => a - b)
-          .map((y) =>
-            meta.visual[y]
-              .map((d) => `  ${y} ${d}`)
-              .flat()
-              .join('\n'),
-          )}`.toString(),
-      )
+    if (!(year && day && visual[year][day].viz)) {
+      const available = Object.keys(visual)
+        .sort((a, b) => a - b)
+        .map((y) => visual[y].map((d, i) => (d ? `  ${y} ${i}` : undefined)))
+        .flat()
+        .filter((d) => d)
+        .join('\n')
+      this.print(`viz <year> <day>\n\navailable:\n${available}`)
       return
     }
     try {
-      await VisualView.show(year, day)
+      await this.visual.show(year, day)
     } catch (e) {
       this.print(e)
     }
   }
 
   async test(year, day) {
-    if (!this.available(year, day, 'test')) return
-    if (day) {
-      const r = await test(year, day)
-      const tst = (v) =>
-        N('span', (v ? '✅' : '❌').padStart(2), { class: `test ${v ? 'ok' : 'nok'}` })
-      const prnt = (part) => [tst(part.test.ok)]
-      this.print([`${year}-${String(day).padStart(2, 0)}`, ...prnt(r.part1), ...prnt(r.part2)])
+    if (year) {
+      if (day) {
+        const r = await test(year, day)
+        const tst = (v) =>
+          N('span', (v ? '✅' : '❌').padStart(2), { class: `test ${v ? 'ok' : 'nok'}` })
+        const prnt = (part) => [tst(part.test.ok)]
+        this.print([`${year}-${String(day).padStart(2, 0)}`, ...prnt(r.part1), ...prnt(r.part2)])
+        return
+      }
+      for (let d = 1; d < puzzle[year].length; d++) await this.test(year, d)
       return
     }
-    const days = (year ? [year] : Object.keys(meta.puzzle).sort((a, b) => a - b))
-      .map((y) => meta.puzzle[y].map((d) => [y, d]))
-      .flat()
-    for (let yd of days) await this.test(yd[0], yd[1])
+    for (let y of Object.keys(puzzle).sort((a, b) => a - b)) await this.test(y)
   }
 
   async solve(year, day, submit) {
-    if (!this.available(year, day, 'solve')) return
-    if (day) {
-      const r = await run(year, day)
-      const tc = (t) =>
-        N('span', `${String(Number(t / 10).toFixed(1)).padStart(7)} ms`, {
-          class: `c${String(t * 10).length - 1}`,
-        })
-      const test = (v) =>
-        N('span', (v ? '✅' : '❌').padStart(10), { class: `test ${v ? 'ok' : 'nok'}` })
-      const val = (v) =>
-        N('span', String(v).padStart(17), { class: `run ${v !== -1 ? 'ok' : 'nok'}` })
-      const prnt = (part) => [test(part.test.ok), tc(part.run.time * 10), val(part.run.result)]
-      this.print([`${year}-${String(day).padStart(2, 0)}`, ...prnt(r.part1), ...prnt(r.part2)])
-      if (submit) {
-        const value = submit === 2 ? r.part2.run.result : r.part1.run.result
-        this.print(`submit part ${submit}: ${value}`)
-        const output = await submitAnswer(year, day, submit, value)
-        this.print(N('span', output, { class: 'answer' }))
+    if (year) {
+      if (day) {
+        const r = await run(year, day)
+        const tc = (t) =>
+          N('span', `${String(Number(t / 10).toFixed(1)).padStart(7)} ms`, {
+            class: `c${String(t * 10).length - 1}`,
+          })
+        const test = (v) =>
+          N('span', (v ? '✅' : '❌').padStart(10), { class: `test ${v ? 'ok' : 'nok'}` })
+        const val = (v) =>
+          N('span', String(v).padStart(17), { class: `run ${v !== -1 ? 'ok' : 'nok'}` })
+        const prnt = (part) => [test(part.test.ok), tc(part.run.time * 10), val(part.run.result)]
+        this.print([`${year}-${String(day).padStart(2, 0)}`, ...prnt(r.part1), ...prnt(r.part2)])
+        if (submit) {
+          const value = submit === 2 ? r.part2.run.result : r.part1.run.result
+          this.print(`submit part ${submit}: ${value}`)
+          const output = await submitAnswer(year, day, submit, value)
+          this.print(N('span', output, { class: 'answer' }))
+        }
+        return
       }
+      for (let d = 1; d < puzzle[year].length; d++) await this.solve(year, d)
       return
     }
-    const days = (year ? [year] : Object.keys(meta.puzzle).sort((a, b) => a - b))
-      .map((y) => meta.puzzle[y].map((d) => [y, d]))
-      .flat()
-    for (let yd of days) await this.solve(yd[0], yd[1])
+
+    for (let y of Object.keys(puzzle).sort((a, b) => a - b)) await this.solve(y)
   }
 
   async parseCommand(cmd) {

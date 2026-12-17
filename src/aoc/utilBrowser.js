@@ -1,6 +1,7 @@
 import { dropIn, valid as DropValid, fromBuffer, toText } from 'drop.that'
 import { execAll } from './util.js'
 import config from './config.js'
+import { puzzle } from '../puzzle/index.js'
 
 export const getInput = async ({ year, day }) => {
   try {
@@ -15,27 +16,19 @@ export const getInput = async ({ year, day }) => {
 }
 
 export const run = async (year, day) => {
-  const context = location.host === 'localhost:4000' ? '..' : `${config.BASE_UI}/src`
-  const dayp = String(day).padStart(2, 0)
-  const { valid, part1, part2 } = await import(
-    /* @vite-ignore */ `${context}/${year}/${dayp}/puzzle.js`
-  )
-  const t = (await import(/* @vite-ignore */ `${context}/${year}/${dayp}/testdata.js`)).default
+  const { part1, part2, test } = puzzle[year][day]
   const input = await dropIn({
     placeholderText: `paste input from\n\nhttps://adventofcode.com/${year}/day/${day}/input`,
     url: `${config.BASE_API}/${year}/day/${day}/input`,
     autoStart: true,
-    valid: async (v) => (await DropValid.isText(v)) && valid(await toText(await fromBuffer(v))),
+    valid: async (v) =>
+      (await DropValid.isText(v)) && test.valid(await toText(await fromBuffer(v))),
   })
   const inputText = await input.text()
-  return await execAll(year, day, part1, part2, t, inputText)
+  return await execAll(year, day, part1, part2, test, inputText)
 }
 
 export const test = async (year, day) => {
-  const context = location.host === 'localhost:4000' ? '..' : `${config.BASE_UI}/src`
-  const dayp = String(day).padStart(2, 0)
-  const { part1, part2 } = await import(/* @vite-ignore */ `${context}/${year}/${dayp}/puzzle.js`)
-
-  const t = (await import(/* @vite-ignore */ `${context}/${year}/${dayp}/testdata.js`)).default
-  return await execAll(year, day, part1, part2, t)
+  const { part1, part2, test } = puzzle[year][day]
+  return await execAll(year, day, part1, part2, test)
 }

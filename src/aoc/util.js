@@ -1,5 +1,6 @@
 import fs from 'fs'
 import config from './config.js'
+import { puzzle } from '../puzzle/index.js'
 
 export const time = async (fn) => {
   const start = performance.now()
@@ -46,14 +47,6 @@ const streamToString = (stream) => {
 
 const getString = async (stream) => await streamToString(stream ?? process.stdin)
 
-const aocDate = (year, day) => {
-  const today = new Date()
-  return {
-    year: parseInt(year) ?? today.getFullYear(),
-    day: parseInt(day) ?? today.getDate(),
-  }
-}
-
 export const getURL = ({ year, day }) => `${config.BASE_API}/${year}/day/${day}`
 
 export const getPath = ({ year, day }) => `${year}/${String(day).padStart(2, 0)}`
@@ -92,20 +85,6 @@ export const submitAnswer = async (year, day, level, output) => {
   }
 }
 
-/*
-const  copyStarter: async (day, year) => {
-        const aocdate = util.getAoCDate(day, year)
-        const path = util.getPath(aocdate)
-        const filename = `${path}/puzzle.js`
-        if (fs.existsSync(filename)) {
-            return
-        }
-        await fs.promises.mkdir(path, { recursive: true })
-        await fs.copyFile(`${__dirname}/puzzle.js_`, `${path}/puzzle.js`, err => { if (err) console.log(err) })
-        await fs.copyFile(`${__dirname}/puzzle.test.js_`, `${path}/puzzle.test.js`, err => { if (err) console.log(err) })
-    },
-*/
-
 const getInput = async (aocdate) => {
   const path = `public/data/${getPath(aocdate)}`
   const filename = `${path}/input`
@@ -122,37 +101,10 @@ const getInput = async (aocdate) => {
     return data
   }
 }
-/*
-const solve = async (aocdate, part, doSubmit) => {
-  try {
-    const date = getAoCDateFromPath(path)
-    const input = await getInput(aocdate)
-    const output = part(input)
-    if (doSubmit) {
-      const result = await submitAnswer(output, doSubmit, date)
-      console.log(result)
-    }
-    return output
-  } catch (e) {
-    return `ERROR: ${e}`
-  }
-}
-*/
 
 export const run = async (year, day) => {
-  const dayp = String(day).padStart(2, 0)
-  try {
-    const { part1, part2 } = await import(`../${year}/${dayp}/puzzle.js`)
-    const t = (await import(`../${year}/${dayp}/testdata.js`)).default
-    const input = await getInput({ year, day })
-    if (!(part1 && part2 && t && input)) return
-    return await execAll(year, day, part1, part2, t, input)
-  } catch {}
-}
-
-export const test = async (year, day) => {
-  const dayp = String(day).padStart(2, 0)
-  const { part1, part2 } = await import(`../${year}/${dayp}/puzzle.js`)
-  const t = (await import(`../${year}/${dayp}/testdata.js`)).default
-  return await execAll(year, day, part1, part2, t)
+  const { part1, part2, test } = puzzle[year][day]
+  const input = await getInput({ year, day })
+  if (!(part1 && part2 && test && input)) return
+  return await execAll(year, day, part1, part2, test, input)
 }

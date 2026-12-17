@@ -1,6 +1,6 @@
 import * as d3 from 'd3'
-import { Viewable } from '../../aoc/ui'
-import { N } from '../../aoc/ui'
+import { Viewable } from '../../aoc/ui.js'
+import { N } from '../../aoc/ui.js'
 
 export class GraphView extends Viewable {
   constructor() {

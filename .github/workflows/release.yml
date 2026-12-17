@@ -41,9 +41,7 @@ jobs:
 
       # - run: vp check
       # - run: vp test
-      - run: vp run meta
       - run: vp build
-      - run: vp run source
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

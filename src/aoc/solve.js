@@ -1,5 +1,6 @@
 import { run, submitAnswer } from './util.js'
 import Config from './config.js'
+import { puzzle } from '../puzzle/index.js'
 
 const printUsageAndExit = () => {
   console.log(`format: node src/aoc/solve <year> [0|<day>] [0|1|2]`)
@@ -7,26 +8,30 @@ const printUsageAndExit = () => {
 }
 
 const readArgs = (a) => {
-  let year, day, submit
+  let year,
+    day = 0,
+    submit
   if (a.length < 1 || a.length > 3) printUsageAndExit()
 
   try {
     year = parseInt(a[0])
-  } catch (e) {
+  } catch {
     printUsageAndExit()
   }
-  if (!Object.keys(Config.PUZZLES).includes(String(year))) printUsageAndExit()
+  if (!puzzle[year]) printUsageAndExit()
 
-  try {
-    day = parseInt(a[1])
-  } catch (e) {
-    day = -1
+  if (a[1]) {
+    try {
+      day = parseInt(a[1])
+    } catch {
+      day = -1
+    }
+    if (day < 0 || !puzzle[year][day]) printUsageAndExit()
   }
-  if (day < 0 || day > Config.PUZZLES[year]) printUsageAndExit()
 
   try {
     submit = parseInt(a[2])
-  } catch (e) {
+  } catch {
     submit = -1
   }
   if (submit < 0 || submit > 2) printUsageAndExit()
@@ -65,10 +70,11 @@ const solve = async (year, day, submit) => {
     }
     return
   }
-  const days = new Array(Config.PUZZLES[year]).fill(0).map((_, i) => i + 1)
-  for (const day of days) {
-    await solve(year, day)
-    await delay(10)
+  for (let day = 1; day < puzzle[year].length; day++) {
+    if (puzzle[year][day]) {
+      await solve(year, day)
+      await delay(10)
+    }
   }
 }
 

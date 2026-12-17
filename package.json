@@ -1,6 +1,6 @@
 {
   "name": "aoc.run",
-  "version": "0.0.9",
+  "version": "0.0.10",
   "description": "A framework to solve, run and visualize Advent of Code puzzles in JavaScript",
   "keywords": [
     "advent of code",
@@ -21,9 +21,7 @@
     "build": "tsc && vp build",
     "preview": "vp preview",
     "prepare": "vp config",
-    "solve": "node src/aoc/solve",
-    "meta": "node src/aoc/meta > src/data/meta.json",
-    "source": "cp -R ./src ./dist/"
+    "solve": "node src/aoc/solve"
   },
   "dependencies": {
     "d3": "^7.9.2",
