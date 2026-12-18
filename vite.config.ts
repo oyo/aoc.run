@@ -2,7 +2,7 @@ import { defineConfig } from 'vite-plus'
 import { Config } from './src/aoc/config'
 
 export default defineConfig({
-  base: '/egro/',
+  base: `${Config.BASE_UI}/`,
   define: { 'process.env': {} },
   resolve: {
     alias: {
