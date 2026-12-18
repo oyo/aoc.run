@@ -53,4 +53,4 @@ export const part1 = (T) => {
     .filter((v) => v > 0).length
 }
 
-export const part2 = () => true
+export const part2 = () => 'true'

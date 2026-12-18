@@ -34,5 +34,5 @@ export default {
 12x5: 1 0 1 0 2 2
 12x5: 1 0 1 0 3 2`,
   expect1: 3,
-  expect2: true,
+  expect2: 'true',
 }

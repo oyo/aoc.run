@@ -325,7 +325,7 @@ class Simple3D {
     this.view = this.canvas = document.createElement('canvas')
     try {
       gl = this.canvas.getContext('webgl2')
-    } catch (e) {
+    } catch {
       alert('WebGL not initialized!')
     }
     gl.clearColor(this.col.r, this.col.g, this.col.b, this.col.a)
@@ -597,7 +597,7 @@ class UserInput {
     clearInterval(this.slowDownTimer)
   }
 
-  mouseUp(evt) {
+  mouseUp(_evt) {
     this.mouse.button = false
     if (this.slowDownTimer) clearInterval(this.slowDownTimer)
     this.slowDownTimer = setInterval(this.slowDown.bind(this), 20)

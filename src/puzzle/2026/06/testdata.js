@@ -7,6 +7,6 @@ export default {
 9-2,4
 3-1
 8-3`,
-  expect1: 6,
+  expect1: '6',
   expect2: '12,22',
 }

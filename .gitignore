@@ -1,10 +1,8 @@
+node_modules
+dist
 **/input
 .env
 *.log
-yarn-error.log*
-node_modules
-dist
-test
 .DS_Store
 .vscode
 .vitest/

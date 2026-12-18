@@ -17,5 +17,5 @@ const toGraph = (data) => ({
     .flat(),
 })
 
-export const visual = (input) => new GraphView().render(toGraph(prep(input))).getView()
+export const visual = async (input) => new GraphView().render(toGraph(prep(input))).getView()
 export const stop = () => {}

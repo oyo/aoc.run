@@ -36,7 +36,7 @@ export const part1 = (T) => {
     vc.delete(u[1])
     w = [Number(v[0]), [...vc]]
   }
-  return w[0]
+  return String(w[0])
 }
 
 // TODO: implement calculated solution
